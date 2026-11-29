@@ -8,7 +8,7 @@ Aparelhos: iPhone dela, Android dele e PC. Tudo no mesmo banco.
 ## Decisões (aprovadas pelo Eduardo em 29/11/2026)
 - **Formato:** app web instalável (PWA). Um link; no iPhone: Safari → Compartilhar → "Adicionar à Tela de Início". Sem loja, grátis.
 - **Banco:** Supabase (grátis, tempo real: o que um lança aparece no outro na hora).
-- **Entrada:** cada um entra **uma vez por aparelho** com o e-mail + **código de 6 números** que chega no e-mail (não link mágico: no iPhone o link abriria no Safari e não no app instalado). Depois o app abre direto. Na hora de lançar, toca na foto de quem pagou.
+- **Entrada:** cada um entra **uma vez por aparelho** com e-mail e senha. O dono optou por desligar **Confirm email**, pois o serviço padrão de e-mail do Supabase só envia para a equipe do projeto e personalizar o envio exigiria SMTP próprio. Depois o app abre direto. Na hora de lançar, toca na foto de quem pagou.
 - **Primeira versão:** gasto em 2 toques; resumo do mês com gráfico; limite por categoria (barra verde/amarela/vermelha); contas fixas do mês (já paguei + vencimento).
 - **Stack:** Vite + React (JavaScript) + supabase-js + Recharts + vite-plugin-pwa. Hospedagem: GitHub Pages (a decidir no publicar).
 - Moeda R$, valores guardados em centavos (inteiro). Datas no fuso de São Paulo.
@@ -24,9 +24,9 @@ SQL em `supabase/schema.sql` (colar no SQL Editor do Supabase).
 ## Pronto
 - PWA em português com lançamento, resumo do mês, limites e contas fixas.
 - Modo demonstração com Eduardo e Esposa, dados de exemplo e atualização entre abas.
-- Esquema do Supabase e instruções de acesso por código, com dados restritos aos membros.
+- Esquema do Supabase e instruções de entrada por e-mail e senha, com dados restritos aos membros.
 
 ## Falta
 1. Eduardo: configurar o projeto Supabase, cadastrar os dois e-mails e preencher o .env.
-2. Validar no Supabase do casal o recebimento do código e a atualização em tempo real entre aparelhos.
+2. Validar no Supabase do casal a criação das contas, a entrada com senha e a atualização em tempo real entre aparelhos.
 3. Publicar e instalar nos três aparelhos.
