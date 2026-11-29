@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "icones": "node scripts/gerar-icones.mjs"
+    "icones": "node scripts/gerar-icones.mjs",
+    "publicar": "vite build --mode producao && gh-pages -d dist --nojekyll"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.0",
+    "gh-pages": "^6.3.0",
     "sharp": "^0.35.6",
     "vite": "^8.0.0",
     "vite-plugin-pwa": "^2.0.0",
