@@ -30,7 +30,8 @@ export function deslocarMes(mes, meses) {
 }
 
 export function formatarMes(mes) {
-  return nomeMes.format(new Date(mes + '-01T00:00:00Z'))
+  const nome = nomeMes.format(new Date(mes + '-01T00:00:00Z'))
+  return nome.charAt(0).toUpperCase() + nome.slice(1)
 }
 
 export function formatarDia(data) {
@@ -39,9 +40,12 @@ export function formatarDia(data) {
 
 export function statusConta(diaVencimento, pagamento, data = hoje()) {
   if (pagamento) return 'paga'
-  const mes = data.slice(0, 7)
-  const ultimoDia = Number(deslocarData(deslocarMes(mes, 1) + '-01', -1).slice(-2))
-  const faltam = Math.min(diaVencimento, ultimoDia) - Number(data.slice(-2))
+  const faltam = diaVencimentoNoMes(diaVencimento, data.slice(0, 7)) - Number(data.slice(-2))
   if (faltam < 0) return 'vencida'
   return faltam <= 3 ? 'perto' : 'ok'
+}
+
+export function diaVencimentoNoMes(diaVencimento, mes) {
+  const ultimoDia = Number(deslocarData(deslocarMes(mes, 1) + '-01', -1).slice(-2))
+  return Math.min(diaVencimento, ultimoDia)
 }
