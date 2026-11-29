@@ -148,7 +148,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   border-radius: 24px;
 }
 .icone-entrada { display: grid; place-items: center; width: 66px; height: 66px; background: var(--verde-claro); border-radius: 20px; font-size: 1.6rem; }
-.codigo { font-size: 1.5rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.campo-senha { display: grid; gap: 6px; }
+.campo-senha small { color: var(--suave); }
+.linha-senha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.linha-senha button { font-size: .77rem; padding-inline: 8px; }
 .cores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .cores button { color: white; background: var(--cor-perfil); padding-inline: 0; }
 

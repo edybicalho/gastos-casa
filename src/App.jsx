@@ -58,24 +58,29 @@ function Carregamento({ erro, repetir }) {
 }
 
 function Identificar({ usuario, atualizarSessao }) {
-  const [membros, setMembros] = useState(null)
+  const [perfil, setPerfil] = useState(null)
   const [erro, setErro] = useState(false)
 
   const atualizarMembros = useCallback(async () => {
     try {
-      setMembros(await dados.membros())
+      const membros = await dados.membros()
+      if (membros.some(({ user_id }) => user_id === usuario.id)) {
+        setPerfil('pronto')
+      } else {
+        setPerfil(await dados.emailPermitido() ? 'pendente' : 'bloqueado')
+      }
       setErro(false)
     } catch {
       setErro(true)
     }
-  }, [])
+  }, [usuario.id])
 
   useEffect(() => { void atualizarMembros() }, [atualizarMembros])
 
   if (erro) return <Carregamento erro="Não deu para abrir os perfis." repetir={atualizarMembros} />
-  if (!membros) return <Carregamento />
-  if (!membros.some(({ user_id }) => user_id === usuario.id)) {
-    return <Entrar usuario={usuario} atualizarSessao={atualizarSessao} atualizarDados={atualizarMembros} />
+  if (!perfil) return <Carregamento />
+  if (perfil !== 'pronto') {
+    return <Entrar usuario={usuario} bloqueado={perfil === 'bloqueado'} atualizarSessao={atualizarSessao} atualizarDados={atualizarMembros} />
   }
   return <Casa usuario={usuario} atualizarSessao={atualizarSessao} />
 }
@@ -221,7 +226,7 @@ function Casa({ usuario, atualizarSessao }) {
         )}
         {confirmarSaida && (
           <Dialogo titulo="Sair do app?" fechar={() => setConfirmarSaida(false)} ocupado={ocupado}>
-            <p>Para entrar de novo, use seu e-mail e o código.</p>
+            <p>Para entrar de novo, use seu e-mail e sua senha.</p>
             <button className="perigo" disabled={ocupado} onClick={async () => {
               if (operacao.current) return
               operacao.current = true

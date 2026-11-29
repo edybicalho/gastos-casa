@@ -27,6 +27,11 @@ function usuarioAtual() {
   return perfisDemo.find((perfil) => perfil.user_id === id) ?? null
 }
 
+async function entrarDemo(email) {
+  localStorage.setItem(chaveUsuario, email.trim().toLowerCase().startsWith('esposa') ? 'esposa' : 'eduardo')
+  return true
+}
+
 export const demo = {
   async listarGastos({ mes, limite } = {}) {
     const gastos = ler().gastos.filter((gasto) => !mes || gasto.data.startsWith(mes + '-'))
@@ -83,6 +88,9 @@ export const demo = {
   async membros() {
     return perfisDemo
   },
+  async emailPermitido() {
+    return true
+  },
   async salvarMembro() {
     // Os dois perfis de demonstração já estão cadastrados.
   },
@@ -90,11 +98,8 @@ export const demo = {
     const perfil = usuarioAtual()
     return perfil && { id: perfil.user_id }
   },
-  async entrar() {},
-  async confirmarCodigo(email, codigo) {
-    if (codigo !== '123456') throw new Error('Na demonstração, digite 123456.')
-    localStorage.setItem(chaveUsuario, email.trim().toLowerCase().startsWith('esposa') ? 'esposa' : 'eduardo')
-  },
+  entrar: entrarDemo,
+  criarSenha: entrarDemo,
   async sair() {
     localStorage.setItem(chaveUsuario, 'fora')
   },

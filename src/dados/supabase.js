@@ -68,12 +68,14 @@ export function criarDadosSupabase(url, chave) {
     membros() {
       return resultado(tabela('membros').select().order('created_at'))
     },
+    emailPermitido() {
+      return resultado(supabase.rpc('email_permitido'))
+    },
     async salvarMembro(perfil) {
       try {
         await resultado(tabela('membros').insert(perfil))
       } catch (erro) {
         if (erro.code === '23505') return
-        if (erro.code === '42501') throw new Error('Este e-mail precisa estar na lista de e-mails permitidos.')
         throw erro
       }
     },
@@ -81,11 +83,12 @@ export function criarDadosSupabase(url, chave) {
       const { session } = await resultado(supabase.auth.getSession())
       return session?.user ?? null
     },
-    entrar(email) {
-      return resultado(supabase.auth.signInWithOtp({ email }))
+    entrar(email, password) {
+      return resultado(supabase.auth.signInWithPassword({ email, password }))
     },
-    confirmarCodigo(email, token) {
-      return resultado(supabase.auth.verifyOtp({ email, token, type: 'email' }))
+    async criarSenha(email, password) {
+      const { session } = await resultado(supabase.auth.signUp({ email, password }))
+      return Boolean(session)
     },
     sair() {
       return resultado(supabase.auth.signOut({ scope: 'local' }))

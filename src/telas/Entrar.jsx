@@ -3,64 +3,90 @@ import { Marca } from '../componentes'
 import { dados, demonstracao } from '../dados'
 
 const cores = ['#23634a', '#9f4978', '#315d9e', '#8f4d26']
+const confirmarEmail = 'Peça para o Eduardo desligar a confirmação de e-mail no Supabase'
 
-export function Entrar({ usuario, atualizarSessao, atualizarDados }) {
+export function Entrar({ usuario, bloqueado, atualizarSessao, atualizarDados }) {
   const [email, setEmail] = useState('')
-  const [enviado, setEnviado] = useState(false)
-  const [codigo, setCodigo] = useState('')
+  const [senha, setSenha] = useState('')
+  const [mostrarSenha, setMostrarSenha] = useState(false)
+  const [perfilNegado, setPerfilNegado] = useState(false)
   const [nome, setNome] = useState('')
   const [cor, setCor] = useState(cores[0])
   const [ocupado, setOcupado] = useState(false)
   const [erro, setErro] = useState('')
 
-  async function executar(acao, mensagem) {
+  async function executar(acao, falhou) {
     setErro('')
     setOcupado(true)
     try {
       await acao()
-    } catch {
-      setErro(mensagem)
+    } catch (falha) {
+      falhou(falha)
     } finally {
       setOcupado(false)
     }
   }
 
-  function enviar() {
+  function autenticar(evento) {
+    evento.preventDefault()
+    const criando = evento.nativeEvent.submitter?.value === 'criar'
+    if (!demonstracao && senha.length < 6) {
+      setErro('Senha muito curta. Use pelo menos 6 caracteres.')
+      return
+    }
+    const endereco = email.trim().toLowerCase()
     return executar(async () => {
-      await dados.entrar(email.trim().toLowerCase())
-      setEnviado(true)
-    }, 'O código não saiu. Confira o e-mail e tente de novo em instantes.')
-  }
-
-  function confirmar() {
-    return executar(async () => {
-      await dados.confirmarCodigo(email.trim().toLowerCase(), codigo)
+      if (criando) {
+        const temSessao = await dados.criarSenha(endereco, senha)
+        if (!temSessao) {
+          setErro(confirmarEmail)
+          return
+        }
+      } else {
+        await dados.entrar(endereco, senha)
+      }
       await atualizarSessao()
-    }, 'O código não funcionou. Confira os 6 números ou peça outro código.')
+    }, (falha) => {
+      if (falha.code === 'invalid_credentials') setErro('E-mail ou senha errados')
+      else if (falha.code === 'email_not_confirmed') setErro(confirmarEmail)
+      else if (falha.code === 'weak_password') setErro('A senha precisa ser mais forte. Tente outra.')
+      else if (['email_exists', 'user_already_exists'].includes(falha.code)) setErro('Esse e-mail já tem uma conta. Toque em Entrar.')
+      else setErro(criando ? 'Não deu para criar sua senha. Tente de novo.' : 'Não deu para entrar. Tente de novo.')
+    })
   }
 
-  async function salvarPerfil() {
-    setErro('')
-    setOcupado(true)
-    try {
+  function salvarPerfil() {
+    return executar(async () => {
       await dados.salvarMembro({ user_id: usuario.id, nome: nome.trim(), cor })
       await atualizarDados()
-    } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : 'Não deu para salvar seu nome. Tente de novo.')
-    } finally {
-      setOcupado(false)
-    }
+    }, (falha) => {
+      if (falha.code === '42501') setPerfilNegado(true)
+      else setErro('Não deu para salvar seu nome. Tente de novo.')
+    })
   }
 
+  function sair() {
+    return executar(async () => {
+      await dados.sair()
+      await atualizarSessao()
+    }, () => setErro('Não deu para sair. Tente de novo.'))
+  }
+
+  const semAcesso = bloqueado || perfilNegado
   return (
     <main className="entrada">
       <Marca />
       {demonstracao && <p className="faixa-demo">Modo demonstração</p>}
       <section className="cartao-entrada">
         <span className="icone-entrada" aria-hidden="true">{usuario ? '👋' : '🔑'}</span>
-        <h1>{usuario ? 'Como você se chama?' : 'Vamos entrar'}</h1>
+        <h1>{semAcesso ? 'Acesso bloqueado' : usuario ? 'Como você se chama?' : 'Vamos entrar'}</h1>
         {erro && <p role="alert" className="erro-formulario">{erro}</p>}
-        {usuario ? (
+        {semAcesso ? (
+          <>
+            <p role="alert" className="erro-formulario">Esse e-mail não está liberado.</p>
+            <button className="primario" disabled={ocupado} onClick={sair}>Sair</button>
+          </>
+        ) : usuario ? (
           <form className="formulario" onSubmit={(evento) => { evento.preventDefault(); void salvarPerfil() }}>
             <label>Seu nome<input autoComplete="given-name" value={nome} onChange={(evento) => setNome(evento.target.value)} required maxLength={40} /></label>
             <fieldset>
@@ -73,34 +99,27 @@ export function Entrar({ usuario, atualizarSessao, atualizarDados }) {
               </div>
             </fieldset>
             <button className="primario" disabled={ocupado || !nome.trim()}>Salvar meu nome</button>
-            <button type="button" className="secundario" disabled={ocupado}
-              onClick={() => executar(async () => { await dados.sair(); await atualizarSessao() }, 'Não deu para sair. Tente de novo.')}>Trocar e-mail</button>
+            <button type="button" className="secundario" disabled={ocupado} onClick={sair}>Trocar e-mail</button>
           </form>
         ) : (
-          <form className="formulario" onSubmit={(evento) => { evento.preventDefault(); void (enviado ? confirmar() : enviar()) }}>
-            {enviado ? (
-              <>
-                <p className="subtitulo">{demonstracao ? 'Na demonstração, use 123456.' : 'Abra seu e-mail e digite o código que chegou.'}</p>
-                <label>Código de 6 números
-                  <input key="codigo" autoFocus className="codigo" type="text" inputMode="numeric" autoComplete="one-time-code"
-                    maxLength={6} pattern="[0-9]{6}" value={codigo} required
-                    onChange={(evento) => setCodigo(evento.target.value.replace(/\D/g, ''))} />
-                </label>
-                <button className="primario" disabled={ocupado || codigo.length !== 6}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
-                <button type="button" className="secundario" disabled={ocupado} onClick={() => {
-                  setEnviado(false)
-                  setCodigo('')
-                  setErro('')
-                }}>Trocar e-mail ou pedir outro código</button>
-              </>
-            ) : (
-              <>
-                <p className="subtitulo">{demonstracao ? 'Digite um e-mail para testar a entrada.' : 'Você vai receber um código por e-mail.'}</p>
-                <label>Seu e-mail<input key="email" type="email" autoComplete="email" value={email} required
-                  placeholder="voce@exemplo.com" onChange={(evento) => setEmail(evento.target.value)} /></label>
-                <button className="primario" disabled={ocupado}>{ocupado ? 'Enviando…' : 'Enviar código'}</button>
-              </>
-            )}
+          <form className="formulario" onSubmit={autenticar}>
+            <label>Seu e-mail
+              <input type="email" autoComplete="username" value={email} required
+                placeholder="voce@exemplo.com" onChange={(evento) => setEmail(evento.target.value)} />
+            </label>
+            <div className="campo-senha">
+              <label htmlFor="senha">Senha</label>
+              <div className="linha-senha">
+                <input id="senha" type={mostrarSenha ? 'text' : 'password'} autoComplete="current-password"
+                  value={senha} required aria-describedby="ajuda-senha" onChange={(evento) => setSenha(evento.target.value)} />
+                <button type="button" className="secundario" aria-controls="senha" onClick={() => setMostrarSenha(!mostrarSenha)}>
+                  <span aria-hidden="true">👁</span> {mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'}
+                </button>
+              </div>
+              <small id="ajuda-senha">{demonstracao ? 'Qualquer senha funciona na demonstração.' : 'Use pelo menos 6 caracteres.'}</small>
+            </div>
+            <button className="primario" type="submit" value="entrar" disabled={ocupado}>Entrar</button>
+            <button className="secundario" type="submit" value="criar" disabled={ocupado}>Primeira vez? Criar minha senha</button>
           </form>
         )}
       </section>
