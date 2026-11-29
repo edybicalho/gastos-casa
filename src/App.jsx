@@ -1,13 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ContextoAviso, Dialogo, Marca } from './componentes'
 import { dados, demonstracao } from './dados'
 import { hoje } from './logica/datas'
 import { formatarReal } from './logica/valores'
 import { Entrar } from './telas/Entrar'
 import { Lancar } from './telas/Lancar'
+import { Mes } from './telas/Mes'
 import { Contas } from './telas/Contas'
-
-const Mes = lazy(() => import('./telas/Mes').then(({ Mes }) => ({ default: Mes })))
 
 const telas = [
   { id: 'lancar', nome: 'Lançar', emoji: '➕' },
@@ -192,10 +191,8 @@ function Casa({ usuario, atualizarSessao }) {
             <>
               {tela === 'lancar' && <Lancar {...{ categorias, membros, recentes, usuario, executar, ocupado }} pedirApagar={setGastoApagar} />}
               {tela === 'mes' && (
-                <Suspense fallback={<p role="status">Carregando resumo…</p>}>
-                  <Mes {...{ mes, gastos, categorias, membros, executar, ocupado }}
-                    mudarMes={(destino) => setMesEscolhido(destino === mesCorrente ? null : destino)} />
-                </Suspense>
+                <Mes {...{ mes, gastos, categorias, membros, executar, ocupado }}
+                  mudarMes={(destino) => setMesEscolhido(destino === mesCorrente ? null : destino)} />
               )}
               {tela === 'contas' && <Contas {...{ contas, pagamentos, membros, usuario, dataHoje, executar, ocupado }} />}
             </>

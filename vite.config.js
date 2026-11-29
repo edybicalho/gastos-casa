@@ -6,6 +6,18 @@ export default defineConfig(({ mode }) => {
   const { VITE_BASE_PATH } = loadEnv(mode, process.cwd())
   return {
     base: VITE_BASE_PATH || '/',
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'supabase', test: /node_modules[/]@supabase[/]/ },
+              { name: 'graficos', test: /node_modules[/]recharts[/]/ },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       VitePWA({

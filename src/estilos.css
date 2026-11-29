@@ -18,6 +18,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-bottom: var(--nav); }
 body { margin: 0; line-height: 1.4; }
 button, input { font: inherit; }
 button { color: inherit; cursor: pointer; font-weight: 800; }
@@ -125,9 +126,10 @@ ul { margin: 0; padding: 0; list-style: none; }
   text-align: center;
   font-weight: 800;
   box-shadow: 0 8px 25px #152b2428;
+  pointer-events: none;
 }
 .aviso.erro { background: var(--perigo); }
-.aviso button { color: inherit; background: transparent; border-color: transparent; flex: none; }
+.aviso button { color: inherit; background: transparent; border-color: transparent; flex: none; pointer-events: auto; }
 .app:has(dialog[open]) > .aviso { display: none; }
 .vazio { color: var(--suave); padding: 10px 0; }
 .ajuda { color: var(--suave); font-size: .8rem; margin-top: -6px; }
