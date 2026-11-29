@@ -26,7 +26,10 @@ SQL em `supabase/schema.sql` (colar no SQL Editor do Supabase).
 - Modo demonstração com Eduardo e Esposa, dados de exemplo e atualização entre abas.
 - Esquema do Supabase e instruções de entrada por e-mail e senha, com dados restritos aos membros.
 
+- Supabase configurado (29/11/2026): schema rodado, 2 e-mails em emails_permitidos, "Confirm email" desligado. `.env` local (fora do git).
+- Publicado em https://edybicalho.github.io/gastos-casa/ (repo público edybicalho/gastos-casa, branch gh-pages).
+  Atualizar: `npm run publicar` (usa .env + .env.producao). Sem GitHub Actions: o login do gh não tem escopo `workflow`.
+
 ## Falta
-1. Eduardo: configurar o projeto Supabase, cadastrar os dois e-mails e preencher o .env.
-2. Validar no Supabase do casal a criação das contas, a entrada com senha e a atualização em tempo real entre aparelhos.
-3. Publicar e instalar nos três aparelhos.
+1. Criar as 2 contas (Eduardo e Giovana) e conferir gasto aparecendo no outro aparelho na hora.
+2. Instalar no iPhone (Safari → Compartilhar → Adicionar à Tela de Início), Android (Chrome → Instalar app) e PC.
